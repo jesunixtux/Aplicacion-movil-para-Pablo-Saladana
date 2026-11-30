@@ -11,13 +11,18 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -29,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.coegio_pablo_saladana.data.local.NotebookEntity
 import cl.duoc.coegio_pablo_saladana.data.local.StudentEntryEntity
@@ -48,6 +56,20 @@ import cl.duoc.coegio_pablo_saladana.ui.student.StudentHistory
 import cl.duoc.coegio_pablo_saladana.ui.student.StudentNotebookDetail
 import cl.duoc.coegio_pablo_saladana.ui.teacher.TeacherCreateNotebook
 import cl.duoc.coegio_pablo_saladana.ui.teacher.TeacherDashboard
+
+private val WelcomeGradient = Brush.linearGradient(
+    colorStops = arrayOf(
+        0.0f to Color.White,
+        0.15f to Color.White,
+        0.20f to Color(0xFF6366F1),
+        0.35f to Color(0xFF8B5CF6),
+        0.50f to Color(0xFFEC4899),
+        0.65f to Color(0xFFF472B6),
+        0.75f to Color(0xFFFCD34D),
+        0.90f to Color(0xFF10B981),
+        1.0f to Color(0xFF10B981)
+    )
+)
 
 /** Enruta las pantallas según el estado de sesión y las acciones del usuario. */
 @Composable
@@ -205,35 +227,113 @@ fun AuthScreens(
 @Composable
 private fun WelcomeScreen(onDestinationChange: (AuthDestination) -> Unit) {
     AuthContainer {
-        Text("Bitácora", style = MaterialTheme.typography.displaySmall)
-        Text(
-            text = "Registra y acompaña el aprendizaje de cada clase.",
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Button(
-            onClick = { onDestinationChange(AuthDestination.Login) },
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Iniciar sesión")
-        }
-        OutlinedButton(
-            onClick = { onDestinationChange(AuthDestination.Register) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Registrarse")
+            Surface(
+                color = Color(0xFFF1EEFF),
+                shape = RoundedCornerShape(50)
+            ) {
+                Text(
+                    text = "TU ESPACIO DE APRENDIZAJE",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF6246C7),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Text(
+                text = "Bitácora",
+                style = MaterialTheme.typography.displaySmall,
+                color = Color(0xFF24213A),
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Registra y acompaña el aprendizaje de cada clase.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color(0xFF666477)
+            )
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFF8F7FC),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(9.dp)
+                                .background(Color(0xFF8B6CE8), RoundedCornerShape(50))
+                        )
+                        Text(
+                            text = "REGISTRO DE CLASE",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFF6A55A8),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Text(
+                        text = "Cada aprendizaje\nmerece quedar escrito.",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color(0xFF302B45),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Color(0xFFE6E2F0))
+                    )
+                    Text(
+                        text = "Ideas  ·  avances  ·  reflexiones",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF777386)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = { onDestinationChange(AuthDestination.Login) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Iniciar sesión", style = MaterialTheme.typography.titleSmall)
+            }
+            OutlinedButton(
+                onClick = { onDestinationChange(AuthDestination.Register) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Crear una cuenta", style = MaterialTheme.typography.titleSmall)
+            }
         }
     }
 }
 
 @Composable
 internal fun AuthContainer(content: @Composable () -> Unit) {
-    Surface {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color.Transparent
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(WelcomeGradient)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 40.dp),
             verticalArrangement = Arrangement.Center,

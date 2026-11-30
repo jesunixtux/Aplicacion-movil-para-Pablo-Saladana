@@ -14,14 +14,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -50,7 +54,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolCourses
@@ -121,25 +128,188 @@ fun ProfileScreen(
             )
         }
     ) { padding ->
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
+            val wideLayout = maxWidth >= 720.dp
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 1000.dp)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .align(Alignment.TopCenter)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = if (wideLayout) 28.dp else 16.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text("Mi espacio", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                if (wideLayout) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ProfileIdentityCard(
+                            fullName, rut, role, course, photoUri,
+                            Modifier.weight(1.1f)
+                        )
+                        ProfilePhotoCard(
+                            photoUri = photoUri,
+                            onPickGallery = { photoPicker.launch("image/*") },
+                            onOpenCamera = ::openCamera,
+                            onEditPhoto = { photoUri?.let { openEditor(uri = it) } },
+                            modifier = Modifier.weight(0.9f)
+                        )
+                    }
+                } else {
+                    ProfileIdentityCard(
+                        fullName, rut, role, course, photoUri,
+                        Modifier.fillMaxWidth()
+                    )
+                    ProfilePhotoCard(
+                        photoUri = photoUri,
+                        onPickGallery = { photoPicker.launch("image/*") },
+                        onOpenCamera = ::openCamera,
+                        onEditPhoto = { photoUri?.let { openEditor(uri = it) } },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                photoError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text("Preferencias y cuenta", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(
+                            onClick = onToggleDarkMode,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                if (darkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                contentDescription = null
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (darkMode) "Cambiar a modo claro" else "Cambiar a modo oscuro")
+                        }
+                        Button(
+                            onClick = onLogout,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Cerrar sesión")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (editorUri != null || editorBitmap != null) {
+        ProfileImageEditor(
+            sourceUri = editorUri,
+            sourceBitmap = editorBitmap,
+            onDismiss = ::closeEditor,
+            onSave = { bitmap ->
+                onPhotoEdited(bitmap)
+                closeEditor()
+            }
+        )
+    }
+}
+
+@Composable
+private fun ProfileIdentityCard(
+    fullName: String,
+    rut: String,
+    role: UserRole,
+    course: String,
+    photoUri: Uri?,
+    modifier: Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxWidth()
+                .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.tertiaryContainer)))
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Información de la cuenta", style = MaterialTheme.typography.headlineSmall)
-            ProfileAvatar(
-                photoUri = photoUri,
-                initials = fullName.take(1).uppercase()
-            )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                ProfileAvatar(
+                    photoUri = photoUri,
+                    initials = fullName.take(1).uppercase(),
+                    size = 80.dp
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = fullName,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onPrimaryContainer
+                    )
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = colors.surface.copy(alpha = 0.72f)
+                    ) {
+                        Text(
+                            text = if (role == UserRole.Student) "Estudiante" else "Docente",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.18f))
+            Text("RUT", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer.copy(alpha = 0.75f))
+            Text(rut, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+            if (role == UserRole.Student) {
+                Text("CURSO", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer.copy(alpha = 0.75f))
+                Text(course, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfilePhotoCard(
+    photoUri: Uri?,
+    onPickGallery: () -> Unit,
+    onOpenCamera: () -> Unit,
+    onEditPhoto: () -> Unit,
+    modifier: Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Foto de perfil", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Personaliza cómo te ven en Bitácora.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = { photoPicker.launch("image/*") },
+                    onClick = onPickGallery,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -148,7 +318,7 @@ fun ProfileScreen(
                     Text("Galería")
                 }
                 OutlinedButton(
-                    onClick = ::openCamera,
+                    onClick = onOpenCamera,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -165,7 +335,7 @@ fun ProfileScreen(
                     shrinkVertically()
             ) {
                 OutlinedButton(
-                    onClick = { photoUri?.let { openEditor(uri = it) } },
+                    onClick = onEditPhoto,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -174,88 +344,6 @@ fun ProfileScreen(
                     Text("Editar foto")
                 }
             }
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = "Nombre completo",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(fullName, style = MaterialTheme.typography.titleLarge)
-                        }
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primaryContainer
-                        ) {
-                            Text(
-                                text = "Perfil: ${if (role == UserRole.Student) "Estudiante" else "Docente"}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text(
-                        text = "RUT: $rut",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (role == UserRole.Student) {
-                        Text(
-                            text = "Curso: $course",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-            photoError?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
-            OutlinedButton(
-                onClick = onToggleDarkMode,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    if (darkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
-                    contentDescription = null
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(if (darkMode) "Cambiar a modo claro" else "Cambiar a modo oscuro")
-            }
-            Button(
-                onClick = onLogout,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Cerrar sesión")
-            }
         }
-    }
-
-    if (editorUri != null || editorBitmap != null) {
-        ProfileImageEditor(
-            sourceUri = editorUri,
-            sourceBitmap = editorBitmap,
-            onDismiss = ::closeEditor,
-            onSave = { bitmap ->
-                onPhotoEdited(bitmap)
-                closeEditor()
-            }
-        )
     }
 }

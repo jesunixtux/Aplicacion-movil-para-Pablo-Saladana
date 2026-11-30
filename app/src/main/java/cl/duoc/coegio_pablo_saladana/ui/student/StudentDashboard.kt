@@ -2,15 +2,20 @@ package cl.duoc.coegio_pablo_saladana.ui.student
 
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -34,6 +39,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.coegio_pablo_saladana.data.local.NotebookEntity
 import cl.duoc.coegio_pablo_saladana.data.local.StudentEntryEntity
@@ -68,71 +76,108 @@ fun StudentDashboard(
         notebook.isOpen && entries.none { entry -> entry.notebookId == notebook.id && !entry.isDraft }
     }
     val draftCount = entries.count { it.isDraft }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Mi Bitácora") },
-                actions = {
-                    TextButton(onClick = onOpenProfile) { Text("Perfil") }
-                    TextButton(onClick = onLogout) { Text("Salir") }
-                }
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                AnimatedListItem(index = 0) {
-                    StudentHeaderCard(
-                        fullName = fullName,
-                        rut = rut,
-                        course = course,
-                        gender = gender,
-                        profilePhotoUri = profilePhotoUri,
-                        onOpenHistory = onOpenHistory
-                    )
-                }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val wideLayout = maxWidth >= 720.dp
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Mi Bitácora") },
+                    actions = {
+                        TextButton(onClick = onOpenProfile) { Text("Perfil") }
+                        TextButton(onClick = onLogout) { Text("Salir") }
+                    }
+                )
             }
+        ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                LazyColumn(
+                    modifier = Modifier
+                        .widthIn(max = 1200.dp)
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = if (wideLayout) 28.dp else 16.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        AnimatedListItem(index = 0) {
+                            StudentHeaderCard(
+                                fullName = fullName,
+                                rut = rut,
+                                course = course,
+                                gender = gender,
+                                profilePhotoUri = profilePhotoUri,
+                                onOpenHistory = onOpenHistory
+                            )
+                        }
+                    }
 
-            if (nextHoliday != null) {
-                item(key = "holiday-banner") {
-                    AnimatedListItem(index = 1) {
-                        HolidayBannerCard(holiday = nextHoliday)
+                    if (nextHoliday != null) {
+                        item(key = "holiday-banner") {
+                            AnimatedListItem(index = 1) {
+                                HolidayBannerCard(holiday = nextHoliday)
+                            }
+                        }
+                    }
+
+                    if (pendingNotebooks.isNotEmpty()) {
+                        item {
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.tertiaryContainer
+                            ) {
+                                Text(
+                                    "Tienes ${pendingNotebooks.size} bitácora(s) activa(s) sin aporte enviado.",
+                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                    if (draftCount > 0) {
+                        item {
+                            Text(
+                                "Tienes $draftCount borrador(es) guardado(s) en tu historial.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    if (wideLayout) {
+                        notebooks.chunked(2).forEachIndexed { rowIndex, rowNotebooks ->
+                            item(key = "notebooks-row-$rowIndex") {
+                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    rowNotebooks.forEach { notebook ->
+                                        NotebookCard(
+                                            notebook = notebook,
+                                            modifier = Modifier.weight(1f)
+                                        ) { onOpenNotebook(notebook) }
+                                    }
+                                    if (rowNotebooks.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    } else {
+                        itemsIndexed(
+                            items = notebooks,
+                            key = { _, notebook -> notebook.id }
+                        ) { index, notebook ->
+                            AnimatedListItem(
+                                index = index + 2,
+                                modifier = Modifier.animateItem()
+                            ) {
+                                NotebookCard(notebook) { onOpenNotebook(notebook) }
+                            }
+                        }
+                    }
+                    item(key = "end") {
+                        EndOfContent(
+                            if (notebooks.isEmpty()) "Aún no hay bitácoras publicadas" else "No hay más bitácoras"
+                        )
                     }
                 }
-            }
-
-            if (pendingNotebooks.isNotEmpty()) {
-                item {
-                    Text(
-                        "Aviso: tienes ${pendingNotebooks.size} bitácora(s) activa(s) sin aporte enviado.",
-                        color = MaterialTheme.colorScheme.tertiary,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-            if (draftCount > 0) {
-                item { Text("Tienes $draftCount borrador(es) guardado(s) en tu historial.") }
-            }
-
-            itemsIndexed(
-                items = notebooks,
-                key = { _, notebook -> notebook.id }
-            ) { index, notebook ->
-                AnimatedListItem(
-                    index = index + 2,
-                    modifier = Modifier.animateItem()
-                ) {
-                    NotebookCard(notebook) { onOpenNotebook(notebook) }
-                }
-            }
-            item(key = "end") {
-                EndOfContent(if (notebooks.isEmpty()) "Aún no hay bitácoras publicadas" else "No hay más bitácoras")
             }
         }
     }
@@ -150,50 +195,65 @@ private fun StudentHeaderCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                    )
+                )
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 ProfileAvatar(
                     photoUri = profilePhotoUri,
-                    initials = fullName.take(1).uppercase()
+                    initials = fullName.take(1).uppercase(),
+                    size = 76.dp
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Text(
                         text = greetingFor(fullName, gender),
                         style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.Bold
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
                             shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.secondaryContainer
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 text = "RUT: $rut",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
                             )
                         }
                         Surface(
                             shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primaryContainer
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 text = "Curso: $course",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -202,7 +262,7 @@ private fun StudentHeaderCard(
             Text(
                 text = "Aquí puedes revisar tus bitácoras y registrar lo aprendido en clases.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             OutlinedButton(
                 onClick = onOpenHistory,
@@ -220,10 +280,11 @@ private fun StudentHeaderCard(
 @Composable
 private fun NotebookCard(
     notebook: NotebookEntity,
+    modifier: Modifier = Modifier,
     onOpenNotebook: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface

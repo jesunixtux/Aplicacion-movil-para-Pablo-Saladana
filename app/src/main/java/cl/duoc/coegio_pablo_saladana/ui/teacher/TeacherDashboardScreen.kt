@@ -4,15 +4,20 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +30,6 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -51,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -129,166 +134,80 @@ fun TeacherDashboard(
         exportingNotebookId = null
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Panel docente") },
-                actions = {
-                    TextButton(onClick = onOpenProfile) { Text("Perfil") }
-                    TextButton(onClick = onLogout) { Text("Salir") }
-                }
-            )
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                AnimatedListItem(0) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
-                            ) {
-                                ProfileAvatar(
-                                    photoUri = profilePhotoUri,
-                                    initials = fullName.take(1).uppercase()
-                                )
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(greetingFor(fullName, gender), style = MaterialTheme.typography.headlineSmall)
-                                    Surface(
-                                        shape = MaterialTheme.shapes.small,
-                                        color = MaterialTheme.colorScheme.secondaryContainer
-                                    ) {
-                                        Text(
-                                            text = "RUT: $rut",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val wideLayout = maxWidth >= 720.dp
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Panel docente") },
+                    actions = {
+                        TextButton(onClick = onOpenProfile) { Text("Perfil") }
+                        TextButton(onClick = onLogout) { Text("Salir") }
+                    }
+                )
+            }
+        ) { padding ->
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                LazyColumn(
+                    modifier = Modifier
+                        .widthIn(max = 1200.dp)
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = if (wideLayout) 28.dp else 16.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        AnimatedListItem(0) {
+                            if (wideLayout) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    TeacherWelcomeCard(
+                                        fullName, rut, gender, profilePhotoUri,
+                                        Modifier.weight(1.35f)
+                                    )
+                                    if (assignedCourse == null) {
+                                        CourseAssignmentCard(
+                                            onTakeCourse = { showTakeCourseDialog = true },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    } else {
+                                        AssignedCourseCard(
+                                            assignedCourse, assignedSubject,
+                                            Modifier.weight(1f)
                                         )
                                     }
-                                }
-                            }
-                            Text(
-                                text = "Supervisa el aprendizaje de tus cursos desde un solo lugar.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (assignedCourse == null) {
-                item {
-                    AnimatedListItem(1) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(20.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.School,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                                Text(
-                                    text = "Aún no tienes un curso asignado",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "Toma un curso para comenzar a gestionar estudiantes y crear bitácoras.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Button(
-                                    onClick = { showTakeCourseDialog = true },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary
+                                    MetricCard(
+                                        "${notebooks.size} bitácoras",
+                                        "$reviewedCount de ${submittedEntries.size} registros revisados",
+                                        Modifier.weight(0.9f)
                                     )
-                                ) {
-                                    Icon(Icons.Default.Add, contentDescription = null)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Tomar curso")
+                                }
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    TeacherWelcomeCard(
+                                        fullName, rut, gender, profilePhotoUri,
+                                        Modifier.fillMaxWidth()
+                                    )
+                                    if (assignedCourse == null) {
+                                        CourseAssignmentCard(
+                                            onTakeCourse = { showTakeCourseDialog = true },
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    } else {
+                                        AssignedCourseCard(
+                                            assignedCourse, assignedSubject,
+                                            Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                    MetricCard(
+                                        "${notebooks.size} bitácoras",
+                                        "$reviewedCount de ${submittedEntries.size} registros revisados",
+                                        Modifier.fillMaxWidth()
+                                    )
                                 }
                             }
                         }
                     }
-                }
-            } else {
-                item {
-                    AnimatedListItem(1) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Book,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                    Text(
-                                        text = "Curso asignado: $assignedCourse · ${assignedSubject.orEmpty()}",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                                Text(
-                                    text = "Puedes gestionar estudiantes y crear bitácoras para este curso.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            item {
-                AnimatedListItem(2) {
-                    MetricCard(
-                        "${notebooks.size} bitácoras · $reviewedCount/${submittedEntries.size} revisados",
-                        "Resumen de seguimiento docente",
-                        Modifier.fillMaxWidth()
-                    )
-                }
-            }
             if (reportMessage != null) {
                 item { Text(reportMessage.orEmpty(), color = MaterialTheme.colorScheme.primary) }
             }
@@ -542,6 +461,8 @@ fun TeacherDashboard(
             item { EndOfContent("No hay más cursos por mostrar") }
         }
     }
+        }
+    }
 
     if (managingNotebook != null) {
         AssignStudentsDialog(
@@ -780,6 +701,128 @@ private fun AssignStudentsDialog(
             }
         }
     )
+}
+
+@Composable
+private fun TeacherWelcomeCard(
+    fullName: String,
+    rut: String,
+    gender: UserGender,
+    profilePhotoUri: Uri?,
+    modifier: Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.tertiaryContainer)))
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            ProfileAvatar(photoUri = profilePhotoUri, initials = fullName.take(1).uppercase())
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    text = greetingFor(fullName, gender),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onPrimaryContainer
+                )
+                Text(
+                    text = "Tu espacio para acompañar cada aprendizaje.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onPrimaryContainer
+                )
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = colors.surface.copy(alpha = 0.72f)
+                ) {
+                    Text(
+                        text = "RUT: $rut",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssignedCourseCard(course: String, subject: String?, modifier: Modifier) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Book,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+            Text("CURSO ASIGNADO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = "$course${subject?.let { " · $it" }.orEmpty()}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Gestiona estudiantes y crea bitácoras para tu curso.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun CourseAssignmentCard(onTakeCourse: () -> Unit, modifier: Modifier) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Icon(Icons.Default.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(
+                "Aún no tienes un curso asignado",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Elige un curso para comenzar a crear bitácoras.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(
+                onClick = onTakeCourse,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Tomar curso")
+            }
+        }
+    }
 }
 
 @Composable
