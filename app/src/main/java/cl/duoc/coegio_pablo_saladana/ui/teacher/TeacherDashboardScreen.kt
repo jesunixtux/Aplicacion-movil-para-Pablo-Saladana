@@ -739,16 +739,18 @@ private fun TeacherWelcomeCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onPrimaryContainer
                 )
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = colors.surface.copy(alpha = 0.72f)
-                ) {
-                    Text(
-                        text = "RUT: $rut",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
-                    )
+                if (rut.isNotBlank()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = colors.surface.copy(alpha = 0.72f)
+                    ) {
+                        Text(
+                            text = "RUT: $rut",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                        )
+                    }
                 }
             }
         }

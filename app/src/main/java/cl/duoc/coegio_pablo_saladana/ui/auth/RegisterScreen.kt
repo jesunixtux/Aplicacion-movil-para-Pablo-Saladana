@@ -65,8 +65,8 @@ internal fun RegisterScreen(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.tertiary
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.tertiaryContainer
                     )
                 )
             )
@@ -82,14 +82,14 @@ internal fun RegisterScreen(
             
             Surface(
                 shape = CircleShape,
-                color = Color.White.copy(alpha = 0.2f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                 modifier = Modifier.size(80.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.AccountBox,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(50.dp)
                     )
                 }
@@ -101,7 +101,7 @@ internal fun RegisterScreen(
                 text = "Crear cuenta",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center
             )
             
@@ -110,7 +110,7 @@ internal fun RegisterScreen(
             Text(
                 text = "Completa tus datos para registrarte",
                 fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.9f),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center
             )
             
@@ -119,7 +119,7 @@ internal fun RegisterScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 Column(
@@ -340,11 +340,11 @@ internal fun RegisterScreen(
             Spacer(Modifier.height(24.dp))
             
             TextButton(onClick = { onDestinationChange(AuthDestination.Login) }) {
-                Text("¿Ya tienes cuenta? Inicia sesión", color = Color.White)
+                Text("¿Ya tienes cuenta? Inicia sesión", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             
             TextButton(onClick = { onDestinationChange(AuthDestination.Welcome) }) {
-                Text("Volver", color = Color.White.copy(alpha = 0.8f))
+                Text("Volver", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             
             Spacer(Modifier.height(20.dp))

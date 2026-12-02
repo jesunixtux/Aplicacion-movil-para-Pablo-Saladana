@@ -58,8 +58,8 @@ internal fun LoginScreen(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.secondary
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.tertiaryContainer
                     )
                 )
             )
@@ -76,14 +76,14 @@ internal fun LoginScreen(
             
             Surface(
                 shape = CircleShape,
-                color = Color.White.copy(alpha = 0.2f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                 modifier = Modifier.size(100.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.School,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(60.dp)
                     )
                 }
@@ -95,7 +95,7 @@ internal fun LoginScreen(
                 text = "Bienvenido",
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center
             )
             
@@ -104,7 +104,7 @@ internal fun LoginScreen(
             Text(
                 text = "Inicia sesión para continuar",
                 fontSize = 16.sp,
-                color = Color.White.copy(alpha = 0.9f),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center
             )
             
@@ -113,7 +113,7 @@ internal fun LoginScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 Column(
@@ -184,11 +184,11 @@ internal fun LoginScreen(
             Spacer(Modifier.height(24.dp))
             
             TextButton(onClick = { onDestinationChange(AuthDestination.Register) }) {
-                Text("¿No tienes cuenta? Regístrate", color = Color.White)
+                Text("¿No tienes cuenta? Regístrate", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             
             TextButton(onClick = { onDestinationChange(AuthDestination.Welcome) }) {
-                Text("Volver", color = Color.White.copy(alpha = 0.8f))
+                Text("Volver", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
     }

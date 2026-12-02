@@ -57,20 +57,6 @@ import cl.duoc.coegio_pablo_saladana.ui.student.StudentNotebookDetail
 import cl.duoc.coegio_pablo_saladana.ui.teacher.TeacherCreateNotebook
 import cl.duoc.coegio_pablo_saladana.ui.teacher.TeacherDashboard
 
-private val WelcomeGradient = Brush.linearGradient(
-    colorStops = arrayOf(
-        0.0f to Color.White,
-        0.15f to Color.White,
-        0.20f to Color(0xFF6366F1),
-        0.35f to Color(0xFF8B5CF6),
-        0.50f to Color(0xFFEC4899),
-        0.65f to Color(0xFFF472B6),
-        0.75f to Color(0xFFFCD34D),
-        0.90f to Color(0xFF10B981),
-        1.0f to Color(0xFF10B981)
-    )
-)
-
 /** Enruta las pantallas según el estado de sesión y las acciones del usuario. */
 @Composable
 fun AuthScreens(
@@ -232,14 +218,14 @@ private fun WelcomeScreen(onDestinationChange: (AuthDestination) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Surface(
-                color = Color(0xFFF1EEFF),
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(50)
             ) {
                 Text(
                     text = "TU ESPACIO DE APRENDIZAJE",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF6246C7),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -247,18 +233,18 @@ private fun WelcomeScreen(onDestinationChange: (AuthDestination) -> Unit) {
             Text(
                 text = "Bitácora",
                 style = MaterialTheme.typography.displaySmall,
-                color = Color(0xFF24213A),
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = "Registra y acompaña el aprendizaje de cada clase.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFF666477)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF8F7FC),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -272,31 +258,31 @@ private fun WelcomeScreen(onDestinationChange: (AuthDestination) -> Unit) {
                         Box(
                             modifier = Modifier
                                 .size(9.dp)
-                                .background(Color(0xFF8B6CE8), RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
                         )
                         Text(
                             text = "REGISTRO DE CLASE",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF6A55A8),
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Text(
                         text = "Cada aprendizaje\nmerece quedar escrito.",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color(0xFF302B45),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(
                         Modifier
                             .fillMaxWidth()
                             .height(1.dp)
-                            .background(Color(0xFFE6E2F0))
+                            .background(MaterialTheme.colorScheme.outlineVariant)
                     )
                     Text(
                         text = "Ideas  ·  avances  ·  reflexiones",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF777386)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -333,7 +319,10 @@ internal fun AuthContainer(content: @Composable () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(WelcomeGradient)
+                .background(Brush.linearGradient(listOf(
+                    MaterialTheme.colorScheme.primaryContainer,
+                    MaterialTheme.colorScheme.tertiaryContainer
+                )))
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 40.dp),
             verticalArrangement = Arrangement.Center,
