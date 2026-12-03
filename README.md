@@ -15,6 +15,8 @@ Trabajo individual. Responsable del repositorio: [@jesunixtux](https://github.co
 - Validación y formateo de RUT chileno, incluyendo dígito verificador numérico o `K`.
 - Registro de género masculino, femenino u otro para personalizar el saludo.
 - Autenticación real mediante `/api/auth/login` y `/api/auth/me`, con token cifrado por Android Keystore y cierre de sesión al expirar.
+- Coordinación consulta bitácoras y entregas enviadas de todos los cursos; Administración crea cuentas y activa o desactiva usuarios.
+- Recuperación de contraseña con código de un solo uso en el buzón local del perfil `dev`, y edición del nombre visible desde el perfil.
 - Creación automática de la base de datos `bitacora.db` al registrar o consultar una cuenta.
 - Sesión activa persistente y restauración automática del dashboard correspondiente.
 - Fotos de perfil recortables, guardadas localmente en formato cuadrado de 64 × 64 píxeles.
@@ -115,7 +117,8 @@ Todas las rutas protegidas envían `Authorization: Bearer`; las altas reintentab
 
 | Recurso | Endpoints principales |
 | --- | --- |
-| Autenticación | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` |
+| Autenticación | `POST /api/auth/register`, `POST /api/auth/login`, `GET/PUT /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/password-reset/request`, `POST /api/auth/password-reset/confirm` |
+| Administración | `GET/POST /api/admin/users`, `PUT /api/admin/users/{id}/active` |
 | Bitácoras | `GET/POST /api/notebooks`, `GET/PUT/DELETE /api/notebooks/{id}`, `POST /api/notebooks/{id}/publish`, `POST /api/notebooks/{id}/close`, `PUT /api/notebooks/{id}/reminders` |
 | Registros | `GET/POST /api/student-entries`, `GET/PUT/DELETE /api/student-entries/{id}`, `POST /api/student-entries/{id}/submit`, `PUT /api/student-entries/{id}/review` |
 | Evidencias | `POST /api/evidences` (`multipart/form-data`), `GET /api/evidences/{id}` |

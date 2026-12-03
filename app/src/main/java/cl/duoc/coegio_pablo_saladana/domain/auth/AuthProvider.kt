@@ -3,6 +3,7 @@ package cl.duoc.coegio_pablo_saladana.domain.auth
 import cl.duoc.coegio_pablo_saladana.data.repository.UserRepository
 import cl.duoc.coegio_pablo_saladana.data.remote.LoginInput
 import cl.duoc.coegio_pablo_saladana.data.remote.RegisterInput
+import cl.duoc.coegio_pablo_saladana.data.remote.ProfileInput
 import cl.duoc.coegio_pablo_saladana.data.remote.SchoolBackend
 import cl.duoc.coegio_pablo_saladana.data.remote.auth.RemoteSessionStore
 import cl.duoc.coegio_pablo_saladana.data.remote.backendMessage
@@ -31,6 +32,8 @@ interface AuthProvider {
     suspend fun register(data: RegistrationData): AuthOutcome
     suspend fun restoreSession(): UserAccount?
     suspend fun logout()
+    suspend fun updateProfile(name: String): AuthOutcome =
+        AuthOutcome.Failure("La edición de cuenta requiere una sesión del servidor.")
 }
 
 data class RegistrationData(
@@ -73,6 +76,8 @@ class LocalAuthProvider(private val userRepository: UserRepository) : AuthProvid
 
     override suspend fun restoreSession(): UserAccount? = userRepository.getActiveSession()
     override suspend fun logout() = userRepository.clearSession()
+    override suspend fun updateProfile(name: String): AuthOutcome =
+        AuthOutcome.Failure("La edición de cuenta requiere una sesión del servidor.")
 }
 
 /** Autenticación real contra Spring Boot, con identidad verificada por `/api/auth/me`. */
@@ -108,6 +113,16 @@ class RemoteAuthProvider(private val sessions: RemoteSessionStore) : AuthProvide
     override suspend fun logout() {
         if (sessions.currentToken() != null) runCatching { SchoolBackend.api.logout() }
         sessions.clear()
+    }
+
+    override suspend fun updateProfile(name: String): AuthOutcome {
+        if (name.isBlank()) return AuthOutcome.Failure("Ingresa tu nombre.")
+        return runCatching {
+            val user = SchoolBackend.api.updateMe(ProfileInput(name.trim()))
+            sessions.updateUser(user)
+            user.toAccount()?.let(AuthOutcome::Success)
+                ?: AuthOutcome.Failure("El servidor devolvió una identidad inválida.")
+        }.getOrElse { AuthOutcome.Failure(backendMessage("perfil", it)) }
     }
 
     private suspend fun authenticate(

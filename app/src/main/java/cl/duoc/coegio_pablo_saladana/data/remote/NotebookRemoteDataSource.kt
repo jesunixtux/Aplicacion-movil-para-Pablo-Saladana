@@ -35,6 +35,13 @@ import retrofit2.http.Streaming
 
 internal data class LoginInput(val email: String, val password: String)
 internal data class RegisterInput(val name: String, val email: String, val password: String, val course: String)
+internal data class ProfileInput(val name: String)
+internal data class ResetRequestInput(val email: String)
+internal data class ResetConfirmInput(val token: String, val password: String)
+internal data class AdminUserInput(val name: String, val email: String, val password: String,
+    val role: String, val course: String? = null,
+    val assignments: List<cl.duoc.coegio_pablo_saladana.data.remote.auth.AssignmentDto> = emptyList())
+internal data class ActiveInput(val active: Boolean)
 
 internal data class NotebookInput(
     val title: String,
@@ -69,6 +76,14 @@ internal interface SchoolApi {
     @POST("api/auth/register") suspend fun register(@Body input: RegisterInput): AuthResponseDto
     @GET("api/auth/me") suspend fun me(): RemoteUserDto
     @POST("api/auth/logout") suspend fun logout(): Response<Unit>
+    @PUT("api/auth/me") suspend fun updateMe(@Body input: ProfileInput): RemoteUserDto
+    @POST("api/auth/password-reset/request") suspend fun requestReset(@Body input: ResetRequestInput): Response<Unit>
+    @POST("api/auth/password-reset/confirm") suspend fun confirmReset(@Body input: ResetConfirmInput): Response<Unit>
+    @GET("api/admin/users") suspend fun users(): List<RemoteUserDto>
+    @POST("api/admin/users") suspend fun createUser(@Body input: AdminUserInput): RemoteUserDto
+    @PUT("api/admin/users/{id}/active") suspend fun setUserActive(
+        @Path("id") id: Long, @Body input: ActiveInput
+    ): RemoteUserDto
 
     @GET("api/notebooks") suspend fun notebooks(): List<NotebookDto>
     @POST("api/notebooks") suspend fun createNotebook(

@@ -7,12 +7,15 @@ enum class AuthDestination {
     Welcome,
     Login,
     Register,
+    PasswordRecovery,
     StudentDashboard,
     StudentNotebook,
     StudentEntry,
     StudentHistory,
     TeacherDashboard,
     TeacherCreateNotebook,
+    CoordinatorDashboard,
+    AdminDashboard,
     Profile
 }
 
@@ -22,7 +25,7 @@ internal fun destinationForSession(
     hasNotebook: Boolean
 ): AuthDestination = when (role) {
     null -> when (savedDestination) {
-        AuthDestination.Login, AuthDestination.Register -> savedDestination
+        AuthDestination.Login, AuthDestination.Register, AuthDestination.PasswordRecovery -> savedDestination
         else -> AuthDestination.Welcome
     }
     UserRole.Student -> when (savedDestination) {
@@ -35,4 +38,19 @@ internal fun destinationForSession(
         AuthDestination.TeacherDashboard, AuthDestination.TeacherCreateNotebook, AuthDestination.Profile -> savedDestination
         else -> AuthDestination.TeacherDashboard
     }
+    UserRole.Coordinator -> when (savedDestination) {
+        AuthDestination.CoordinatorDashboard, AuthDestination.Profile -> savedDestination
+        else -> AuthDestination.CoordinatorDashboard
+    }
+    UserRole.Admin -> when (savedDestination) {
+        AuthDestination.AdminDashboard, AuthDestination.Profile -> savedDestination
+        else -> AuthDestination.AdminDashboard
+    }
+}
+
+internal fun homeFor(role: UserRole): AuthDestination = when (role) {
+    UserRole.Student -> AuthDestination.StudentDashboard
+    UserRole.Teacher -> AuthDestination.TeacherDashboard
+    UserRole.Coordinator -> AuthDestination.CoordinatorDashboard
+    UserRole.Admin -> AuthDestination.AdminDashboard
 }

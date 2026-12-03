@@ -11,6 +11,8 @@ class DestinationForSessionTest {
     fun guestKeepsOpenAuthenticationForm() {
         assertEquals(AuthDestination.Register, destinationForSession(AuthDestination.Register, null, false))
         assertEquals(AuthDestination.Login, destinationForSession(AuthDestination.Login, null, false))
+        assertEquals(AuthDestination.PasswordRecovery,
+            destinationForSession(AuthDestination.PasswordRecovery, null, false))
     }
 
     @Test
@@ -61,5 +63,15 @@ class DestinationForSessionTest {
         assertEquals(AuthDestination.TeacherDashboard, destinationForSession(null, UserRole.Teacher, false))
         assertEquals(AuthDestination.TeacherDashboard, destinationForSession(AuthDestination.Login, UserRole.Teacher, true))
         assertEquals(AuthDestination.Profile, destinationForSession(AuthDestination.Profile, UserRole.Teacher, false))
+    }
+
+    @Test
+    fun newRolesCannotRestoreTeacherOrStudentScreens() {
+        assertEquals(AuthDestination.CoordinatorDashboard,
+            destinationForSession(AuthDestination.StudentEntry, UserRole.Coordinator, true))
+        assertEquals(AuthDestination.AdminDashboard,
+            destinationForSession(AuthDestination.TeacherDashboard, UserRole.Admin, true))
+        assertEquals(AuthDestination.Profile,
+            destinationForSession(AuthDestination.Profile, UserRole.Coordinator, false))
     }
 }

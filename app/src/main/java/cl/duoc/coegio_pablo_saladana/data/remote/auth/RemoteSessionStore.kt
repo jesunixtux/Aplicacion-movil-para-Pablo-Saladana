@@ -30,6 +30,8 @@ data class RemoteUserDto(
         val mappedRole = when (role) {
             "TEACHER" -> UserRole.Teacher
             "STUDENT" -> UserRole.Student
+            "COORDINATOR" -> UserRole.Coordinator
+            "ADMIN" -> UserRole.Admin
             else -> return null
         }
         val assignment = assignments.firstOrNull()
@@ -38,6 +40,7 @@ data class RemoteUserDto(
                 it in cl.duoc.coegio_pablo_saladana.domain.model.SchoolCourses.STUDENT_COURSES
             } ?: return null
             UserRole.Teacher -> assignment?.course?.trim().orEmpty()
+            UserRole.Coordinator, UserRole.Admin -> ""
         }
         return UserAccount(
             firstName = name.trim(),

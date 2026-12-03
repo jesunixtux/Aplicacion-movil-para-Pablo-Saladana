@@ -27,8 +27,19 @@ class RemoteIdentityTest {
     }
 
     @Test
+    fun newRolesKeepTheirVerifiedIdentityWithoutInventingCourse() {
+        val admin = RemoteUserDto(id = 1, name = "Admin Demo", email = "a@test.cl", role = "ADMIN").toAccount()!!
+        val coordinator = RemoteUserDto(id = 2, name = "Coordinación Demo",
+            email = "c@test.cl", role = "COORDINATOR").toAccount()!!
+        assertEquals(UserRole.Admin, admin.role)
+        assertEquals(UserRole.Coordinator, coordinator.role)
+        assertEquals("", admin.course)
+        assertEquals("", coordinator.rut)
+    }
+
+    @Test
     fun inactiveOrUnknownIdentityIsRejected() {
-        assertNull(RemoteUserDto(id = 1, name = "A", email = "a@test.cl", role = "ADMIN").toAccount())
+        assertNull(RemoteUserDto(id = 1, name = "A", email = "a@test.cl", role = "UNKNOWN").toAccount())
         assertNull(RemoteUserDto(id = 1, name = "A", email = "a@test.cl", role = "STUDENT", active = false).toAccount())
         assertNull(RemoteUserDto(id = 1, name = "A", email = "a@test.cl", role = "STUDENT").toAccount())
         assertNull(RemoteUserDto(id = 1, name = "A", email = "a@test.cl", role = "STUDENT", course = "Curso inventado").toAccount())

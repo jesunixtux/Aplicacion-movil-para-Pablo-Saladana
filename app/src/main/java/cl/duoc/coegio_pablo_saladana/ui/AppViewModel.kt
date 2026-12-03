@@ -17,12 +17,14 @@ import cl.duoc.coegio_pablo_saladana.data.repository.StudentEntryRepository
 import cl.duoc.coegio_pablo_saladana.data.repository.UserRepository
 import cl.duoc.coegio_pablo_saladana.domain.error.AppErrors
 import cl.duoc.coegio_pablo_saladana.domain.auth.AuthProvider
+import cl.duoc.coegio_pablo_saladana.domain.auth.AuthOutcome
 import cl.duoc.coegio_pablo_saladana.domain.model.NotebookDraft
 import cl.duoc.coegio_pablo_saladana.domain.model.StudentEntryDraft
 import cl.duoc.coegio_pablo_saladana.domain.model.UserAccount
 import cl.duoc.coegio_pablo_saladana.domain.model.UserRole
 import cl.duoc.coegio_pablo_saladana.ui.navigation.AuthDestination
 import cl.duoc.coegio_pablo_saladana.ui.navigation.destinationForSession
+import cl.duoc.coegio_pablo_saladana.ui.navigation.homeFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -108,7 +110,7 @@ class AppViewModel(
 
     fun handleBack() {
         val nextDestination = when (uiState.destination) {
-            AuthDestination.Login, AuthDestination.Register -> AuthDestination.Welcome
+            AuthDestination.Login, AuthDestination.Register, AuthDestination.PasswordRecovery -> AuthDestination.Welcome
             AuthDestination.StudentNotebook, AuthDestination.StudentHistory -> AuthDestination.StudentDashboard
             AuthDestination.StudentEntry -> if (uiState.editingEntry != null) {
                 uiState = uiState.copy(editingEntryId = null)
@@ -117,11 +119,7 @@ class AppViewModel(
                 AuthDestination.StudentNotebook
             }
             AuthDestination.TeacherCreateNotebook -> AuthDestination.TeacherDashboard
-            AuthDestination.Profile -> if (uiState.currentAccount?.role == UserRole.Teacher) {
-                AuthDestination.TeacherDashboard
-            } else {
-                AuthDestination.StudentDashboard
-            }
+            AuthDestination.Profile -> uiState.currentAccount?.role?.let(::homeFor) ?: AuthDestination.Welcome
             else -> AuthDestination.Welcome
         }
         uiState = uiState.copy(destination = nextDestination)
@@ -282,6 +280,15 @@ class AppViewModel(
             }
         }
     }
+
+    suspend fun updateProfileName(name: String): String? =
+        when (val result = authProvider.updateProfile(name)) {
+            is AuthOutcome.Success -> {
+                uiState = uiState.copy(currentAccount = result.account)
+                null
+            }
+            is AuthOutcome.Failure -> result.message
+        }
 
     suspend fun assignCourse(course: String, subject: String): String? {
         val teacher = uiState.currentAccount ?: return AppErrors.NOT_LOGGED_IN

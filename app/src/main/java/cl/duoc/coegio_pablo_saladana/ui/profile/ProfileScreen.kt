@@ -42,6 +42,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -62,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolCourses
 import cl.duoc.coegio_pablo_saladana.domain.model.UserRole
+import kotlinx.coroutines.launch
 
 /** Presenta los datos de la cuenta y permite cargar, capturar y ajustar su foto. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,12 +79,16 @@ fun ProfileScreen(
     darkMode: Boolean = false,
     onToggleDarkMode: () -> Unit = {},
     onBack: () -> Unit,
+    onUpdateName: suspend (String) -> String? = { "La edición de perfil no está disponible." },
     onPhotoEdited: (Bitmap) -> Unit,
     onLogout: () -> Unit
 ) {
     val context = LocalContext.current
     var editorUri by remember { mutableStateOf<Uri?>(null) }
     var editorBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var editableName by remember(fullName) { mutableStateOf(fullName) }
+    var nameMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     fun openEditor(uri: Uri? = null, bitmap: Bitmap? = null) {
         editorUri = uri
@@ -182,6 +189,26 @@ fun ProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text("Preferencias y cuenta", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        OutlinedTextField(
+                            value = editableName,
+                            onValueChange = { editableName = it; nameMessage = null },
+                            label = { Text("Nombre visible") },
+                            singleLine = true,
+                            isError = editableName.isBlank() || editableName.length > 255,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        nameMessage?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    nameMessage = onUpdateName(editableName)
+                                        ?: "Nombre actualizado en el servidor."
+                                }
+                            },
+                            enabled = editableName.isNotBlank() && editableName.length <= 255 &&
+                                editableName.trim() != fullName,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Guardar nombre") }
                         OutlinedButton(
                             onClick = onToggleDarkMode,
                             shape = MaterialTheme.shapes.medium,
@@ -264,7 +291,12 @@ private fun ProfileIdentityCard(
                         color = colors.surface.copy(alpha = 0.72f)
                     ) {
                         Text(
-                            text = if (role == UserRole.Student) "Estudiante" else "Docente",
+                            text = when (role) {
+                                UserRole.Student -> "Estudiante"
+                                UserRole.Teacher -> "Docente"
+                                UserRole.Coordinator -> "Coordinación"
+                                UserRole.Admin -> "Administración"
+                            },
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -273,8 +305,10 @@ private fun ProfileIdentityCard(
                 }
             }
             HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.18f))
-            Text("RUT", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer.copy(alpha = 0.75f))
-            Text(rut, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+            if (rut.isNotBlank()) {
+                Text("RUT", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer.copy(alpha = 0.75f))
+                Text(rut, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+            }
             if (role == UserRole.Student) {
                 Text("CURSO", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer.copy(alpha = 0.75f))
                 Text(course, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)

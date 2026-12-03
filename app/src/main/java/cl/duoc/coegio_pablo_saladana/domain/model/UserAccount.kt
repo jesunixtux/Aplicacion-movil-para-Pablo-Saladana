@@ -3,7 +3,9 @@ package cl.duoc.coegio_pablo_saladana.domain.model
 /** Roles disponibles en la aplicación. */
 enum class UserRole {
     Teacher,
-    Student
+    Student,
+    Coordinator,
+    Admin
 }
 
 /** Dato usado para personalizar el saludo sin cambiar los permisos. */

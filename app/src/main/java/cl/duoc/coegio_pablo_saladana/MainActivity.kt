@@ -202,6 +202,7 @@ class MainActivity : ComponentActivity() {
                                 onStudentEntrySaved = appViewModel::saveStudentEntry,
                                 onReviewEntry = appViewModel::reviewEntry,
                                 onPhotoEdited = appViewModel::updateProfilePhoto,
+                                onUpdateProfileName = appViewModel::updateProfileName,
                                 onUserLoggedOut = appViewModel::logout
                             )
                         }

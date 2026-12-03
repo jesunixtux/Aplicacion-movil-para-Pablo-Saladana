@@ -43,6 +43,7 @@ import cl.duoc.coegio_pablo_saladana.domain.model.UserAccount
 import cl.duoc.coegio_pablo_saladana.domain.model.UserRole
 import cl.duoc.coegio_pablo_saladana.ui.components.PasswordOutlinedTextField
 import cl.duoc.coegio_pablo_saladana.ui.navigation.AuthDestination
+import cl.duoc.coegio_pablo_saladana.ui.navigation.homeFor
 
 @Composable
 internal fun LoginScreen(
@@ -159,10 +160,7 @@ internal fun LoginScreen(
                         onClick = {
                             authViewModel.submitLogin { account ->
                                 onUserLoggedIn(account)
-                                onDestinationChange(
-                                    if (account.role == UserRole.Student) AuthDestination.StudentDashboard
-                                    else AuthDestination.TeacherDashboard
-                                )
+                                onDestinationChange(homeFor(account.role))
                             }
                         },
                         enabled = !state.isLoading,
@@ -185,6 +183,9 @@ internal fun LoginScreen(
             
             TextButton(onClick = { onDestinationChange(AuthDestination.Register) }) {
                 Text("¿No tienes cuenta? Regístrate", color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            TextButton(onClick = { onDestinationChange(AuthDestination.PasswordRecovery) }) {
+                Text("¿Olvidaste tu contraseña?", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             
             TextButton(onClick = { onDestinationChange(AuthDestination.Welcome) }) {

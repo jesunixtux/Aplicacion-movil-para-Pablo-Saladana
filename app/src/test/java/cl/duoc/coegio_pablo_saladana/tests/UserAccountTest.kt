@@ -49,9 +49,11 @@ class UserAccountTest {
     }
 
     @Test
-    fun onlyTwoRolesExist() {
-        assertEquals(2, UserRole.entries.size)
+    fun fourRolesExist() {
+        assertEquals(4, UserRole.entries.size)
         assertEquals(UserRole.Teacher, UserRole.valueOf("Teacher"))
         assertEquals(UserRole.Student, UserRole.valueOf("Student"))
+        assertEquals(UserRole.Coordinator, UserRole.valueOf("Coordinator"))
+        assertEquals(UserRole.Admin, UserRole.valueOf("Admin"))
     }
 }

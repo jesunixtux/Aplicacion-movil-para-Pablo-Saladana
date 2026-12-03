@@ -50,6 +50,9 @@ import cl.duoc.coegio_pablo_saladana.domain.model.UserRole
 import cl.duoc.coegio_pablo_saladana.ui.components.AppMotionDefaults
 import cl.duoc.coegio_pablo_saladana.ui.navigation.AuthDestination
 import cl.duoc.coegio_pablo_saladana.ui.profile.ProfileScreen
+import cl.duoc.coegio_pablo_saladana.ui.roles.CoordinatorDashboard
+import cl.duoc.coegio_pablo_saladana.ui.roles.AdminDashboard
+import cl.duoc.coegio_pablo_saladana.ui.navigation.homeFor
 import cl.duoc.coegio_pablo_saladana.ui.student.StudentDashboard
 import cl.duoc.coegio_pablo_saladana.ui.student.StudentEntryForm
 import cl.duoc.coegio_pablo_saladana.ui.student.StudentHistory
@@ -87,6 +90,7 @@ fun AuthScreens(
     onStudentEntrySaved: suspend (StudentEntryDraft, Boolean) -> String?,
     onReviewEntry: suspend (Long, String) -> String?,
     onPhotoEdited: (Bitmap) -> Unit,
+    onUpdateProfileName: suspend (String) -> String? = { "La edición de perfil no está disponible." },
     onUserLoggedOut: () -> Unit
 ) {
     AnimatedContent(
@@ -105,6 +109,9 @@ fun AuthScreens(
             AuthDestination.Welcome -> WelcomeScreen(onDestinationChange)
             AuthDestination.Login -> LoginScreen(authViewModel, onDestinationChange, onUserLoggedIn)
             AuthDestination.Register -> RegisterScreen(authViewModel, onDestinationChange, onUserLoggedIn)
+            AuthDestination.PasswordRecovery -> PasswordRecoveryScreen {
+                onDestinationChange(AuthDestination.Login)
+            }
             AuthDestination.StudentDashboard -> StudentDashboard(
                 fullName = currentAccount?.fullName ?: "Estudiante",
                 rut = currentAccount?.rut ?: "RUT no disponible",
@@ -185,9 +192,18 @@ fun AuthScreens(
                 onPublish = onNotebookPublished,
                 onPublished = { onDestinationChange(AuthDestination.TeacherDashboard) }
             )
+            AuthDestination.CoordinatorDashboard -> CoordinatorDashboard(
+                onProfile = { onDestinationChange(AuthDestination.Profile) },
+                onLogout = onUserLoggedOut
+            )
+            AuthDestination.AdminDashboard -> AdminDashboard(
+                currentUserId = currentAccount?.remoteId,
+                onProfile = { onDestinationChange(AuthDestination.Profile) },
+                onLogout = onUserLoggedOut
+            )
             AuthDestination.Profile -> ProfileScreen(
                 fullName = currentAccount?.fullName ?: "Usuario",
-                rut = currentAccount?.rut ?: "RUT no disponible",
+                rut = currentAccount?.rut.orEmpty(),
                 role = currentAccount?.role ?: UserRole.Student,
                 course = currentAccount?.course ?: SchoolCourses.DEFAULT_STUDENT_COURSE,
                 photoUri = profilePhotoUri,
@@ -195,14 +211,9 @@ fun AuthScreens(
                 darkMode = darkMode,
                 onToggleDarkMode = onToggleDarkMode,
                 onBack = {
-                    onDestinationChange(
-                        if (currentAccount?.role == UserRole.Teacher) {
-                            AuthDestination.TeacherDashboard
-                        } else {
-                            AuthDestination.StudentDashboard
-                        }
-                    )
+                    onDestinationChange(currentAccount?.role?.let(::homeFor) ?: AuthDestination.Welcome)
                 },
+                onUpdateName = onUpdateProfileName,
                 onPhotoEdited = onPhotoEdited,
                 onLogout = onUserLoggedOut
             )

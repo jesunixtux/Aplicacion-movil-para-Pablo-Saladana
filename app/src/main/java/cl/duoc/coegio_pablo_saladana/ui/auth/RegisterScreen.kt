@@ -264,7 +264,7 @@ internal fun RegisterScreen(
                             )
                         )
                         
-                        FilterChip(
+                        if (!authViewModel.isRemote) FilterChip(
                             selected = state.selectedRole == UserRole.Teacher,
                             onClick = { authViewModel.onRoleSelected(UserRole.Teacher) },
                             label = { Text("Docente") },
@@ -276,6 +276,10 @@ internal fun RegisterScreen(
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         )
+                    }
+                    if (authViewModel.isRemote) {
+                        Text("Docentes, Coordinación y Administración reciben su cuenta desde Administración.",
+                            style = MaterialTheme.typography.bodySmall)
                     }
                     
                     Text("Género", style = MaterialTheme.typography.bodyMedium)
@@ -316,8 +320,7 @@ internal fun RegisterScreen(
                             authViewModel.submitRegister { account ->
                                 onUserLoggedIn(account)
                                 onDestinationChange(
-                                    if (account.role == UserRole.Student) AuthDestination.StudentDashboard
-                                    else AuthDestination.TeacherDashboard
+                                    cl.duoc.coegio_pablo_saladana.ui.navigation.homeFor(account.role)
                                 )
                             }
                         },

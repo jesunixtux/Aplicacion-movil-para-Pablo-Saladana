@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 
 /** Gestiona el estado de los formularios de autenticación y coordina el acceso con UserRepository. */
 class AuthViewModel(private val authProvider: AuthProvider) : ViewModel() {
+    val isRemote: Boolean get() = authProvider.isRemote
 
     var loginUiState by mutableStateOf(LoginUiState())
         private set
