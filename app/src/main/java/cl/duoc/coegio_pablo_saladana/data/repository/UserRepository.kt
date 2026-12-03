@@ -4,6 +4,7 @@ import android.content.Context
 import cl.duoc.coegio_pablo_saladana.data.local.AppDatabase
 import cl.duoc.coegio_pablo_saladana.data.local.PasswordHasher
 import cl.duoc.coegio_pablo_saladana.data.local.UserEntity
+import cl.duoc.coegio_pablo_saladana.data.remote.SchoolBackend
 import cl.duoc.coegio_pablo_saladana.domain.error.AppErrors
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolCourses
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolSubjects
@@ -116,6 +117,13 @@ class UserRepository(context: Context) {
         lastError = null
         userDao.findAllStudents().map { it.toUserAccount() }
     }.getOrElse { lastError = AppErrors.describe(it); emptyList() }
+
+    /** El docente remoto ve el padrón autorizado del servidor, sin crear identidades locales. */
+    suspend fun findVisibleStudents(account: UserAccount): List<UserAccount> {
+        if (account.role != UserRole.Teacher || account.remoteId == null) return findAllStudents()
+        return runCatching { SchoolBackend.api.teacherStudents().mapNotNull { it.toAccount() } }
+            .getOrElse { lastError = AppErrors.describe(it); emptyList() }
+    }
 
     suspend fun findAllStudentsByCourse(course: String): List<UserAccount> = runCatching {
         lastError = null

@@ -4,6 +4,7 @@ import cl.duoc.coegio_pablo_saladana.domain.model.ChileanHoliday
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.Calendar
+import java.util.Locale
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
@@ -63,6 +64,10 @@ object HolidayRemoteDataSource {
         return holidays.firstOrNull { it.formattedDate == normalized || it.date == normalized }
     }
 
+    /** El panel muestra el siguiente feriado, no el primero de un año ya transcurrido. */
+    fun nextHoliday(holidays: List<ChileanHoliday>, today: String = todayIso()): ChileanHoliday? =
+        holidays.filter { it.date.length == 10 && it.date >= today }.minByOrNull { it.date }
+
     // Respaldo offline para garantizar demostración funcional sin internet durante la defensa.
     internal fun fallbackHolidays(year: Int): List<ChileanHoliday> = listOf(
         ChileanHoliday("$year-01-01", "Año Nuevo"),
@@ -81,4 +86,9 @@ object HolidayRemoteDataSource {
     )
 
     private fun currentYear(): Int = Calendar.getInstance().get(Calendar.YEAR)
+
+    private fun todayIso(): String = Calendar.getInstance().run {
+        String.format(Locale.US, "%04d-%02d-%02d", get(Calendar.YEAR),
+            get(Calendar.MONTH) + 1, get(Calendar.DAY_OF_MONTH))
+    }
 }

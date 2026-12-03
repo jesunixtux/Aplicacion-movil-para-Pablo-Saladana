@@ -42,6 +42,16 @@ class SyncPlannerTest {
     }
 
     @Test
+    fun duplicateRemoteNotebookIsShownOnceWithoutHidingLocalOnlyRows() {
+        val rows = listOf(
+            notebook(2, remoteId = 7), notebook(3, remoteId = 7),
+            notebook(1, remoteId = null), notebook(4, remoteId = null)
+        )
+        assertEquals(listOf(3L, 1L, 4L), SyncPlanner.visibleNotebooks(rows).map { it.id })
+        assertEquals(4, rows.size)
+    }
+
+    @Test
     fun localRowWithUnknownRemoteIdStaysLocalOnly() {
         val matches = SyncPlanner.matchNotebooks(listOf(notebook(1, remoteId = 7)), listOf(NotebookDto(id = 8, title = "T")))
         assertTrue(matches.pairs.isEmpty())

@@ -54,7 +54,8 @@ class AppViewModel(
         viewModelScope.launch {
             val restoredSession = authProvider.restoreSession()
             val localNotebooks = notebookRepository.findAll(restoredSession)
-            val allStudents = userRepository.findAllStudents()
+            val allStudents = restoredSession?.let { userRepository.findVisibleStudents(it) }
+                ?: emptyList()
             val studentEntries = restoredSession?.takeIf { it.role == UserRole.Student }
                 ?.let { studentEntryRepository.findLocalByStudent(it) }
                 ?: emptyList()
@@ -85,7 +86,7 @@ class AppViewModel(
                 isRestoringSession = false
             )
 
-            // Mantiene la lectura local; la integración del nuevo modelo con Spring Boot se hará después.
+            // Lee primero Room y luego actualiza la vista con los datos autorizados del servidor.
             val syncedNotebooks = notebookRepository.syncWithBackend(restoredSession)
             val syncedStudentEntries = restoredSession?.takeIf { it.role == UserRole.Student }
                 ?.let { studentEntryRepository.findByStudent(it) } ?: emptyList()
@@ -133,7 +134,7 @@ class AppViewModel(
                 profilePhotoStorage.uriFor(account.email)
             }
             val syncedNotebooks = notebookRepository.syncWithBackend(account)
-            val allStudents = userRepository.findAllStudents()
+            val allStudents = userRepository.findVisibleStudents(account)
             val studentEntries = if (account.role == UserRole.Student) {
                 studentEntryRepository.findByStudent(account)
             } else {

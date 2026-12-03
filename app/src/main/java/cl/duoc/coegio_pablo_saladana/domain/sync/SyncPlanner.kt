@@ -13,6 +13,14 @@ import cl.duoc.coegio_pablo_saladana.data.remote.dto.StudentEntryDto
  * emparejar por título o correo produciría duplicados y está prohibido aquí.
  */
 object SyncPlanner {
+    /** Presenta una sola fila por identidad remota sin borrar copias históricas de Room. */
+    fun visibleNotebooks(rows: List<NotebookEntity>): List<NotebookEntity> {
+        val visibleIds = rows.sortedByDescending { it.id }
+            .distinctBy { it.remoteId?.takeIf { id -> id > 0 } ?: -it.id }
+            .mapTo(mutableSetOf()) { it.id }
+        return rows.filter { it.id in visibleIds }
+    }
+
     data class NotebookMatches(
         val pairs: List<Pair<NotebookEntity, NotebookDto>>,
         val localOnly: List<NotebookEntity>,

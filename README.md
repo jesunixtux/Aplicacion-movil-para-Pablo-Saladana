@@ -119,6 +119,7 @@ Todas las rutas protegidas envían `Authorization: Bearer`; las altas reintentab
 | --- | --- |
 | Autenticación | `POST /api/auth/register`, `POST /api/auth/login`, `GET/PUT /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/password-reset/request`, `POST /api/auth/password-reset/confirm` |
 | Administración | `GET/POST /api/admin/users`, `PUT /api/admin/users/{id}/active` |
+| Padrón docente | `GET /api/teacher/students` (solo estudiantes activos de cursos asignados) |
 | Bitácoras | `GET/POST /api/notebooks`, `GET/PUT/DELETE /api/notebooks/{id}`, `POST /api/notebooks/{id}/publish`, `POST /api/notebooks/{id}/close`, `PUT /api/notebooks/{id}/reminders` |
 | Registros | `GET/POST /api/student-entries`, `GET/PUT/DELETE /api/student-entries/{id}`, `POST /api/student-entries/{id}/submit`, `PUT /api/student-entries/{id}/review` |
 | Evidencias | `POST /api/evidences` (`multipart/form-data`), `GET /api/evidences/{id}` |
@@ -126,7 +127,13 @@ Todas las rutas protegidas envían `Authorization: Bearer`; las altas reintentab
 
 ### Cobertura automatizada
 
-La suite contiene 146 pruebas unitarias y 8 pruebas instrumentadas. El informe JaCoCo de la lógica portable —modelos, validaciones, sincronización, errores, DTO, navegación y autenticación— registra 92 % de instrucciones, 84 % de ramas y 558 de 571 líneas cubiertas (97,7 %). Las capas que requieren Android, Room o `ContentResolver` se comprueban con las pruebas instrumentadas y no se mezclan artificialmente con esa métrica.
+La suite contiene 150 pruebas unitarias y 8 pruebas instrumentadas. El informe JaCoCo de la lógica portable —modelos, validaciones, sincronización, errores, DTO, navegación y autenticación— registra 93 % de instrucciones, 84 % de ramas y 572 de 593 líneas cubiertas (96,5 %). Las capas que requieren Android, Room o `ContentResolver` se comprueban con las pruebas instrumentadas y no se mezclan artificialmente con esa métrica.
+
+### Validación adicional (3 de diciembre de 2026)
+
+- En un emulador limpio se instaló el APK release firmado y se inició sesión con cuentas ficticias del perfil `dev`.
+- Android creó un borrador, subió una foto, envió el registro, mostró la revisión docente y permitió descargar la evidencia autenticada. Otro estudiante recibió 404 al intentar acceder al registro y a la evidencia.
+- El padrón docente provino del backend (4 estudiantes del curso), y una bitácora nueva persistió en MySQL. Tras reiniciar Android, se mostraron 4 bitácoras para 4 IDs remotos, sin duplicar la publicación local.
 
 ### Validación de integración (21 de noviembre de 2026)
 

@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.coegio_pablo_saladana.data.local.NotebookEntity
 import cl.duoc.coegio_pablo_saladana.data.local.StudentEntryEntity
+import cl.duoc.coegio_pablo_saladana.data.remote.HolidayRemoteDataSource
 import cl.duoc.coegio_pablo_saladana.domain.model.ChileanHoliday
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolCourses
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolSubjects
@@ -102,7 +103,7 @@ fun TeacherDashboard(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val reviewedCount = submittedEntries.count { it.isReviewed }
-    val nextHoliday = holidays.firstOrNull()
+    val nextHoliday = HolidayRemoteDataSource.nextHoliday(holidays)
     var managingNotebookId by rememberSaveable { mutableStateOf<Long?>(null) }
     val managingNotebook = notebooks.firstOrNull { it.id == managingNotebookId }
     var showTakeCourseDialog by rememberSaveable { mutableStateOf(false) }

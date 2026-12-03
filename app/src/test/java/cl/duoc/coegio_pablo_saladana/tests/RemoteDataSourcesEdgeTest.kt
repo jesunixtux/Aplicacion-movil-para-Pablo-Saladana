@@ -91,6 +91,14 @@ class RemoteDataSourcesEdgeTest {
     }
 
     @Test
+    fun nextHolidaySkipsPastDatesAndSelectsTheNearestFutureDate() {
+        val holidays = HolidayRemoteDataSource.fallbackHolidays(2026).reversed()
+        assertEquals("2026-12-08", HolidayRemoteDataSource.nextHoliday(holidays, "2026-12-03")?.date)
+        assertEquals("2026-12-25", HolidayRemoteDataSource.nextHoliday(holidays, "2026-12-25")?.date)
+        assertNull(HolidayRemoteDataSource.nextHoliday(holidays, "2026-12-26"))
+    }
+
+    @Test
     fun fallbackCalendarHasThirteenHolidaysForTheRequestedYear() {
         val fallback = HolidayRemoteDataSource.fallbackHolidays(2027)
         assertEquals(13, fallback.size)

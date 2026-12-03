@@ -22,7 +22,7 @@ interface NotebookDao {
     @Query("SELECT * FROM notebooks WHERE id = :id LIMIT 1")
     suspend fun findById(id: Long): NotebookEntity?
 
-    @Query("SELECT * FROM notebooks WHERE remoteId = :remoteId LIMIT 1")
+    @Query("SELECT * FROM notebooks WHERE remoteId = :remoteId ORDER BY id DESC LIMIT 1")
     suspend fun findByRemoteId(remoteId: Long): NotebookEntity?
 
     /** Filas pendientes de enviar al backend (nuevas, modificadas o con error). Solo lectura. */

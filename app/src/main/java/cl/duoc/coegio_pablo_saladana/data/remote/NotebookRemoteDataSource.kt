@@ -84,6 +84,7 @@ internal interface SchoolApi {
     @PUT("api/admin/users/{id}/active") suspend fun setUserActive(
         @Path("id") id: Long, @Body input: ActiveInput
     ): RemoteUserDto
+    @GET("api/teacher/students") suspend fun teacherStudents(): List<RemoteUserDto>
 
     @GET("api/notebooks") suspend fun notebooks(): List<NotebookDto>
     @POST("api/notebooks") suspend fun createNotebook(

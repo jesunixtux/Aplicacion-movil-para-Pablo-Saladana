@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.coegio_pablo_saladana.data.local.NotebookEntity
 import cl.duoc.coegio_pablo_saladana.data.local.StudentEntryEntity
+import cl.duoc.coegio_pablo_saladana.data.remote.HolidayRemoteDataSource
 import cl.duoc.coegio_pablo_saladana.domain.model.ChileanHoliday
 import cl.duoc.coegio_pablo_saladana.domain.model.SchoolCourses
 import cl.duoc.coegio_pablo_saladana.domain.model.UserGender
@@ -71,7 +72,7 @@ fun StudentDashboard(
     onOpenNotebook: (NotebookEntity) -> Unit,
     onOpenHistory: () -> Unit
 ) {
-    val nextHoliday = holidays.firstOrNull()
+    val nextHoliday = HolidayRemoteDataSource.nextHoliday(holidays)
     val pendingNotebooks = notebooks.filter { notebook ->
         notebook.isOpen && entries.none { entry -> entry.notebookId == notebook.id && !entry.isDraft }
     }

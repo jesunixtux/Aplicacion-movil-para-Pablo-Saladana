@@ -23,7 +23,9 @@ class NotebookRepository(context: Context) {
 
     suspend fun findAll(account: UserAccount? = null): List<NotebookEntity> = runCatching {
         lastError = null
-        account?.remoteId?.let { notebookDao.findForRemoteUser(it) } ?: notebookDao.findAll()
+        SyncPlanner.visibleNotebooks(
+            account?.remoteId?.let { notebookDao.findForRemoteUser(it) } ?: notebookDao.findAll()
+        )
     }.getOrElse { lastError = AppErrors.describe(it); emptyList() }
 
     suspend fun syncWithBackend(account: UserAccount? = null): List<NotebookEntity> {
@@ -165,7 +167,7 @@ class NotebookRepository(context: Context) {
                 remoteId, dto.updatedAt ?: local.updatedAt, local.remindersEnabled
             ) ?: return syncFailed(local)
         }
-        return cache(dto, teacher)
+        return cache(dto, teacher, local)
     }
 
     private fun metadataChanged(local: NotebookEntity, remote: NotebookDto): Boolean =
@@ -180,13 +182,20 @@ class NotebookRepository(context: Context) {
         return null
     }
 
-    private suspend fun cache(dto: NotebookDto, account: UserAccount): NotebookEntity? {
+    private suspend fun cache(dto: NotebookDto, account: UserAccount, local: NotebookEntity? = null): NotebookEntity? {
         val existing = notebookDao.findByRemoteId(dto.id)
-        val ownerId = existing?.remoteOwnerId ?: account.remoteId.takeIf { account.role == UserRole.Teacher }
-        val mapped = dto.toEntity(existing?.id ?: 0, ownerId, account.remoteId)?.copy(syncState = "SYNCED", syncError = null)
+        val target = existing ?: local
+        val ownerId = target?.remoteOwnerId ?: account.remoteId.takeIf { account.role == UserRole.Teacher }
+        val mapped = dto.toEntity(target?.id ?: 0, ownerId, account.remoteId)?.copy(syncState = "SYNCED", syncError = null)
             ?: return null
-        return if (existing == null) mapped.copy(id = notebookDao.insert(mapped))
-        else mapped.also { notebookDao.update(it) }
+        val cached = if (target == null) mapped.copy(id = notebookDao.insert(mapped))
+            else mapped.also { notebookDao.update(it) }
+        // Una versión anterior podía insertar otra fila tras crearla en MySQL. Conservamos ambas
+        // filas, vinculamos la original y mostramos una sola por remoteId.
+        if (existing != null && local != null && existing.id != local.id) {
+            notebookDao.update(local.copy(remoteId = dto.id, syncState = "SYNCED", syncError = null))
+        }
+        return cached
     }
 
     private fun pendingState(account: UserAccount) = if (account.remoteId == null) "LOCAL_ONLY" else "PENDING_UPLOAD"
