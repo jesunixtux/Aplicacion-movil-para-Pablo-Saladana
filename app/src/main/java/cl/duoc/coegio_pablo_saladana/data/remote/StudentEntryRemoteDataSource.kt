@@ -24,6 +24,13 @@ internal object StudentEntryRemoteDataSource {
     suspend fun fetchByTeacher(email: String): List<StudentEntryDto>? =
         call { SchoolBackend.api.entries(teacherEmail = email) }
 
+    suspend fun delete(remoteId: Long, version: Long): Boolean {
+        val response = call { SchoolBackend.api.deleteEntry(remoteId, version.toString()) } ?: return false
+        if (response.isSuccessful) return true
+        lastError = backendMessage("registros", retrofit2.HttpException(response))
+        return false
+    }
+
     suspend fun create(entry: StudentEntryEntity, notebook: NotebookEntity): StudentEntryDto? {
         val notebookId = notebook.remoteId ?: return fail("La bitácora todavía no existe en el servidor.")
         return call {

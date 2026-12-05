@@ -178,6 +178,14 @@ class AppViewModel(
         )
     }
 
+    suspend fun deleteDraftEntry(entryId: Long): String? {
+        val student = uiState.currentAccount ?: return AppErrors.NOT_LOGGED_IN
+        if (!studentEntryRepository.deleteDraft(entryId, student))
+            return studentEntryRepository.lastError ?: "No se pudo borrar el borrador."
+        uiState = uiState.copy(studentEntries = uiState.studentEntries.filterNot { it.id == entryId })
+        return null
+    }
+
     /** Devuelve null si la bitácora se publicó, o el motivo específico del fallo. */
     suspend fun publishNotebook(draft: NotebookDraft): String? {
         val teacher = uiState.currentAccount ?: return AppErrors.NOT_LOGGED_IN

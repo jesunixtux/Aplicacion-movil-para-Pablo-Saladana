@@ -1,6 +1,7 @@
 package cl.duoc.coegio_pablo_saladana.data.local
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -12,6 +13,9 @@ interface StudentEntryDao {
 
     @Update
     suspend fun update(entry: StudentEntryEntity)
+
+    @Delete
+    suspend fun delete(entry: StudentEntryEntity)
 
     @Query("SELECT * FROM student_entries WHERE remoteId = :remoteId LIMIT 1")
     suspend fun findByRemoteId(remoteId: Long): StudentEntryEntity?

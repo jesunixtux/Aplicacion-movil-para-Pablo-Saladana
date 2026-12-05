@@ -6,7 +6,7 @@ Aplicación móvil Android para registrar y revisar el aprendizaje de estudiante
 
 ## Integrante
 
-Trabajo individual. Responsable del repositorio: [@jesunixtux](https://github.com/jesunixtux).
+Equipo 11. Trabajo individual. Responsable del repositorio: [@jesunixtux](https://github.com/jesunixtux).
 
 ## Estado actual
 
@@ -22,6 +22,7 @@ Trabajo individual. Responsable del repositorio: [@jesunixtux](https://github.co
 - Fotos de perfil recortables, guardadas localmente en formato cuadrado de 64 × 64 píxeles.
 - Dashboard de estudiante con las bitácoras publicadas y detalle persistente.
 - Registros de clase enviados o guardados como borrador en Room, historial persistente y opción de editar/enviar borradores.
+- Eliminación confirmada de borradores propios sin evidencias remotas; los registros enviados permanecen protegidos.
 - Dashboard docente con listado, creación persistente de bitácoras y sistema de revisión/retroalimentación de registros enviados.
 - Bitácoras por mes, año, curso y asignatura, con cierre mensual y bloqueo de nuevas entregas tras el cierre.
 - Evidencias de clase: fotos, documentos de hasta 10 MB y enlaces HTTP/HTTPS; los archivos se conservan como URI locales con permiso de lectura.
@@ -169,11 +170,8 @@ El módulo `app/build.gradle.kts` incluye la configuración `signingConfigs.rele
    ```
    El APK se genera en `app/build/outputs/apk/release/`.
 
-El APK y el JKS no se versionan. Se entregan juntos fuera de Git, con las contraseñas por un canal separado. La evidencia verificable de esta compilación es:
+El APK y el JKS no se versionan. Se entregan juntos en la carpeta `Entrega-DSY1105`, fuera de Git, con las contraseñas por un canal separado. La entrega vigente incluye `SHA256SUMS.txt` y `evidencia-firma.png`; comprobar la firma con `apksigner verify --verbose app-release.apk` desde esa carpeta.
 
-![Evidencia del APK release firmado](docs/evidencia-firma.png)
-
-- APK SHA-256: `ab53f10d5cabd4f65ecc6e06e481d036026f7ad986d5a45f2c90eaaa11d45981`
 - JKS SHA-256: `735506292290ab0a1e0441228dc4e2004284056619f30b2bbf8c631fd505d463`
 - Certificado SHA-256: `a7017cf00accb7746cbe2b5128f3832b9e65d4803b939ad8460ac6e9bf0e895d`
 

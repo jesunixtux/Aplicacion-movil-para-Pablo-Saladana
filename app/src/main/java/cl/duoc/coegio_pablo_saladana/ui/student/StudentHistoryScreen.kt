@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,6 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -34,6 +40,7 @@ import cl.duoc.coegio_pablo_saladana.data.local.StudentEntryEntity
 import cl.duoc.coegio_pablo_saladana.ui.components.AnimatedListItem
 import cl.duoc.coegio_pablo_saladana.ui.components.EndOfContent
 import cl.duoc.coegio_pablo_saladana.ui.components.EntryEvidence
+import kotlinx.coroutines.launch
 
 /** Lista los registros guardados por la cuenta estudiante actual. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,8 +48,26 @@ import cl.duoc.coegio_pablo_saladana.ui.components.EntryEvidence
 fun StudentHistory(
     entries: List<StudentEntryEntity>,
     onEditDraft: (StudentEntryEntity) -> Unit = {},
+    onDeleteDraft: suspend (Long) -> String? = { "No se pudo borrar el borrador." },
     onBack: () -> Unit
 ) {
+    var pendingDelete by remember { mutableStateOf<StudentEntryEntity?>(null) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    pendingDelete?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("¿Borrar borrador?") },
+            text = { Text("Se quitará de tu historial. Si tiene evidencias enviadas, el servidor impedirá borrarlo.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDelete = null
+                    scope.launch { deleteError = onDeleteDraft(entry.id) }
+                }) { Text("Borrar") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancelar") } }
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -56,12 +81,14 @@ fun StudentHistory(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { Text("Tus registros", style = MaterialTheme.typography.headlineSmall) }
+            deleteError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             if (entries.isEmpty()) {
                 item { Text("Aún no has creado registros.") }
             }
             itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
                 AnimatedListItem(index + 1, Modifier.animateItem()) {
-                    StudentHistoryEntryCard(entry = entry, onEditDraft = { onEditDraft(entry) })
+                    StudentHistoryEntryCard(entry = entry, onEditDraft = { onEditDraft(entry) },
+                        onDeleteDraft = { pendingDelete = entry })
                 }
             }
             item { EndOfContent("Llegaste al final del historial") }
@@ -72,7 +99,8 @@ fun StudentHistory(
 @Composable
 private fun StudentHistoryEntryCard(
     entry: StudentEntryEntity,
-    onEditDraft: () -> Unit
+    onEditDraft: () -> Unit,
+    onDeleteDraft: () -> Unit
 ) {
     val statusLabel = when {
         entry.isDraft -> "Borrador"
@@ -161,6 +189,9 @@ private fun StudentHistoryEntryCard(
                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Completar o enviar borrador")
+                }
+                TextButton(onClick = onDeleteDraft, modifier = Modifier.fillMaxWidth()) {
+                    Text("Borrar borrador")
                 }
             }
         }

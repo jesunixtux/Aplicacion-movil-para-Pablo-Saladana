@@ -23,6 +23,7 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
@@ -117,6 +118,9 @@ internal interface SchoolApi {
     @POST("api/student-entries/{id}/submit") suspend fun submitEntry(
         @Path("id") id: Long, @Header("If-Match") version: String
     ): StudentEntryDto
+    @DELETE("api/student-entries/{id}") suspend fun deleteEntry(
+        @Path("id") id: Long, @Header("If-Match") version: String
+    ): Response<Unit>
     @PUT("api/student-entries/{id}/review") suspend fun reviewEntry(
         @Path("id") id: Long, @Header("If-Match") version: String, @Body input: ReviewInput
     ): StudentEntryDto

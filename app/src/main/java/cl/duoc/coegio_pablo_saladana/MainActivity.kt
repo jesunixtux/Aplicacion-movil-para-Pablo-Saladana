@@ -194,6 +194,7 @@ class MainActivity : ComponentActivity() {
                                 onNotebookSelected = appViewModel::onNotebookSelected,
                                 onStartNewEntry = appViewModel::onStartNewEntry,
                                 onEditDraftEntry = appViewModel::onEditDraftEntry,
+                                onDeleteDraftEntry = appViewModel::deleteDraftEntry,
                                 onNotebookPublished = appViewModel::publishNotebook,
                                 onAssignCourse = appViewModel::assignCourse,
                                 onUpdateNotebookAssignments = appViewModel::updateNotebookAssignments,

@@ -43,6 +43,23 @@ class StudentEntryRepository(context: Context) {
             ?: entryDao.findSubmittedByTeacher(account.email)
     }.getOrElse { lastError = AppErrors.describe(it); emptyList() }
 
+    suspend fun deleteDraft(entryId: Long, student: UserAccount): Boolean = runCatching {
+        lastError = null
+        if (student.role != UserRole.Student) return@runCatching failDelete("Solo un estudiante puede borrar sus borradores.")
+        val entry = entryDao.findById(entryId)?.takeIf { it.isDraft &&
+            (if (student.remoteId != null) it.remoteOwnerId == student.remoteId
+             else it.remoteOwnerId == null && it.studentEmail.equals(student.email, true))
+        } ?: return@runCatching failDelete("El borrador no existe o no te pertenece.")
+        if (student.remoteId != null && entry.remoteId != null &&
+            !StudentEntryRemoteDataSource.delete(entry.remoteId, entry.updatedAt)) {
+            return@runCatching failDelete(StudentEntryRemoteDataSource.lastError ?: "No se pudo borrar el borrador del servidor.")
+        }
+        entryDao.delete(entry)
+        true
+    }.getOrElse { lastError = AppErrors.describe(it); false }
+
+    private fun failDelete(message: String): Boolean { lastError = message; return false }
+
     suspend fun findByStudent(account: UserAccount): List<StudentEntryEntity> {
         if (account.remoteId == null) return findLocalByStudent(account)
         val remote = StudentEntryRemoteDataSource.fetchByStudent(account.email) ?: run {

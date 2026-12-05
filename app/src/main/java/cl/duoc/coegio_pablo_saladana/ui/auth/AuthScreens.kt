@@ -82,6 +82,7 @@ fun AuthScreens(
     onNotebookSelected: (NotebookEntity) -> Unit,
     onStartNewEntry: () -> Unit,
     onEditDraftEntry: (StudentEntryEntity) -> Unit,
+    onDeleteDraftEntry: suspend (Long) -> String? = { "No se pudo borrar el borrador." },
     onNotebookPublished: suspend (NotebookDraft) -> String?,
     onAssignCourse: suspend (String, String) -> String?,
     onUpdateNotebookAssignments: suspend (Long, String, Set<String>) -> String? = { _, _, _ -> null },
@@ -153,6 +154,7 @@ fun AuthScreens(
             AuthDestination.StudentHistory -> StudentHistory(
                 entries = studentEntries.filter { it.studentEmail.equals(currentAccount?.email, ignoreCase = true) },
                 onEditDraft = onEditDraftEntry,
+                onDeleteDraft = onDeleteDraftEntry,
                 onBack = { onDestinationChange(AuthDestination.StudentDashboard) }
             )
             AuthDestination.TeacherDashboard -> TeacherDashboard(
